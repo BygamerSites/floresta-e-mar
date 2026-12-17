@@ -65,16 +65,16 @@ const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-pe
 renderer.setPixelRatio(Math.min(devicePixelRatio,1)*.8);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.55;
 document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101419);
-scene.fog=new THREE.FogExp2(0x101419,0.014);
+scene.background=new THREE.Color(0x070a10);
+scene.fog=new THREE.FogExp2(0x0b1018,0.022);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
 camera.rotation.order='YXZ';scene.add(camera);
 
 scene.add(new THREE.HemisphereLight(0x687585,0x08090b,.28));
-const moon=new THREE.DirectionalLight(0x9aaec4,.62);
+const moon=new THREE.DirectionalLight(0x9aaec4,.32);
 moon.position.set(-70,13,-6);moon.castShadow=true;
 moon.shadow.mapSize.set(1536,1536);
 Object.assign(moon.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:260});
@@ -194,10 +194,10 @@ const sky=new THREE.Group();scene.add(sky);
 const sunDir=new THREE.Vector3(-70,8,-6).normalize();
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sd:{value:sunDir}},
 vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:'varying vec3 v;uniform vec3 sd;void main(){float h=clamp(v.y,0.,1.);vec3 hor=vec3(.98,.5,.25),mid=vec3(.66,.4,.55),top=vec3(.15,.22,.45);vec3 c=mix(hor,mid,smoothstep(0.,.25,h));c=mix(c,top,smoothstep(.2,.9,h));float s=max(dot(v,sd),0.);c+=vec3(1.,.55,.2)*pow(s,14.)*.22+vec3(1.,.8,.5)*pow(s,500.)*.25; c=mix(c,vec3(1.,.93,.62),smoothstep(.9984,.9988,dot(normalize(v),sd)));c+=vec3(.9,.45,.2)*exp(-abs(v.y)*9.)*.25*(.5+.5*s);gl_FragColor=vec4(c,1.);}'});
+fragmentShader:'varying vec3 v;uniform vec3 sd;void main(){float h=clamp(v.y,0.,1.);vec3 hor=vec3(.025,.035,.055),mid=vec3(.018,.026,.045),top=vec3(.004,.008,.016);vec3 c=mix(hor,mid,smoothstep(0.,.25,h));c=mix(c,top,smoothstep(.2,.9,h));float s=max(dot(v,sd),0.);c+=vec3(.06,.08,.12)*pow(s,14.)*.04; c+=vec3(.04,.06,.10)*exp(-abs(v.y)*9.)*.08*(.5+.5*s);gl_FragColor=vec4(c,1.);}'});
 sky.add(new THREE.Mesh(new THREE.SphereGeometry(400,32,16),skyMat));
-const ct=[glowTex('rgba(255,255,255,'),glowTex('rgba(255,225,200,')];
-for(let i=0;i<16;i++){const a=R(0,6.28),e=R(.04,.4),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ct[i%2],fog:false,transparent:true,depthWrite:false,opacity:R(.3,.55)}));
+const ct=[glowTex('rgba(105,125,150,'),glowTex('rgba(75,95,125,')];
+for(let i=0;i<0;i++){const a=R(0,6.28),e=R(.04,.4),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ct[i%2],fog:false,transparent:true,depthWrite:false,opacity:R(.08,.18)}));
 sp.position.set(Math.cos(e)*Math.cos(a)*380,Math.sin(e)*380,Math.cos(e)*Math.sin(a)*380);sp.scale.set(R(120,200),R(25,50),1);sky.add(sp)}
 
 // pedras que delimitam o banho e pedrinhas no fundo raso
@@ -210,8 +210,8 @@ if(k>.5)solid.push([x,z,k*.85]);return[x,Math.max(H(x,z)+k*.4,WY-.25),z,k,k*R(.6
 stone(2200,[0x9a9187,0x6f6a66,0xc9bda8,0xa0765a,0x55585e,0xe4dccb],()=>{const x=R(-63,-41),z=R(-46,46),s=R(.04,.17)*(Math.random()<.05?2:1);return[x,H(x,z)+s*.25,z,s,s*.5]});
 
 // mist
-const mt=glowTex('rgba(255,170,130,'),mist=[];
-for(let i=0;i<8;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:mt,transparent:true,opacity:.12,depthWrite:false}));
+const mt=glowTex('rgba(42,54,70,'),mist=[];
+for(let i=0;i<16;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:mt,transparent:true,opacity:.14,depthWrite:false}));
 const x=R(-60,60),z=R(-60,60);s.scale.set(R(18,34),R(5,9),1);s.position.set(x,H(x,z)+R(1,2.5),z);s.userData.v=R(.15,.5);mist.push(s);scene.add(s)}
 
 // lago e poças refletindo o céu
@@ -320,6 +320,8 @@ const CL={fire:[0,.45,1],reload:[.46,7.45,1.7],draw:[8.05,9,1]};
 let mixer,clip='draw',gunT=8.05,ammo=6,flashT=0,melee=0,tFx=0,tSx=0,tLow=false;
 const flash=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,210,120,'),blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));flash.visible=false;vs.add(flash);
 const wl=new THREE.PointLight(0xffb060,0,18,2);scene.add(wl);
+// Lanterna frontal: luz cinza fria, única fonte forte na noite.
+const lanterna=new THREE.SpotLight(0xd9e0e6,4.2,34,Math.PI/7,.62,1.25);scene.add(lanterna,lanterna.target);lanterna.target.position.set(0,1.5,-20);
 new THREE.GLTFLoader().parse(Uint8Array.from(atob(GUN),c=>c.charCodeAt(0)).buffer,'',G=>{vs.add(G.scene);G.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
 mixer=new THREE.AnimationMixer(G.scene);mixer.clipAction(G.animations[0]).play();mixer.setTime(9.2);vs.updateMatrixWorld(true);
 rig=new THREE.Group();G.scene.position.sub(muz);rig.add(G.scene);vs.add(rig);flash.position.set(0,0,1.5);rig.add(flash);aim()});
@@ -486,13 +488,13 @@ const o=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x4a5340});[[2,
 function solta(x,z,i){const o=new THREE.Group(),k=['box','sac','gre','arm','fum'][i];o.add(fit(k,0,k==='box'?.6:.5));
 const p=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,6,0,6.3,0,1.3),new THREE.MeshLambertMaterial({color:0xd8d0b0,side:THREE.DoubleSide}));p.position.y=2;o.add(p);o.position.set(x,24,z);scene.add(o);DR.push({o,p,i})}
 function zumbi(){const a=R(0,6.3),x=Math.max(-30,Math.min(40,Math.cos(a)*28)),z=Math.sin(a)*28,o=fit('zom',0,1.75);let mix=null;
-if(MX.zom&&MX.zom[0]){mix=new THREE.AnimationMixer(o.children[0].children[0]);mix.clipAction(MX.zom[0]).play()}o.position.set(x,chao(x,z),z);scene.add(o);Z.push({o,mix,hp:2+onda/5|0,t:0})}
+if(MX.zom&&MX.zom[0]){mix=new THREE.AnimationMixer(o.children[0].children[0]);mix.clipAction(MX.zom[0]).play()}o.position.set(x,chao(x,z),z);scene.add(o);const eyeM=new THREE.MeshBasicMaterial({color:0x8f0012});const eyeG=new THREE.SphereGeometry(.055,8,6),olhos=[new THREE.Mesh(eyeG,eyeM),new THREE.Mesh(eyeG,eyeM)];const eyeL=[new THREE.PointLight(0x8f0012,.42,2.5,2),new THREE.PointLight(0x8f0012,.42,2.5,2)];olhos.forEach(e=>{e.frustumCulled=false;scene.add(e)});eyeL.forEach(e=>scene.add(e));Z.push({o,mix,hp:2+onda/5|0,t:0,olhos,eyeL})}
 function mundo(dt){if(fase===2&&!pvp){if(pausa>0){pausa-=dt;if(pausa<=0){onda++;fila=3+onda*2;caixas(14);say(`ONDA ${onda}/20`,2.5)}}
 else if(!fila&&!Z.length){if(onda===20)fim('VITÓRIA! Todos os zombies eliminados.');else{pausa=12;say('Onda limpa. Prepare suas defesas!',4)}}
 else if(fila&&Z.length<14&&(spT-=dt)<0){zumbi();fila--;spT=.9}}
 if(pvp&&fase===2&&CX.length<6)caixas(18);
 const n=duo?2:1;
-for(let i=Z.length;i--;){const z=Z[i],p=z.o.position;if(z.hp<=0){stopZombieVoice(z);playAsset(zombieDeathAudio);tira(Z,i);S[0].$+=10;if(duo)S[1].$+=10;continue}if(fase!==2)continue;if(z.mix)z.mix.update(dt);
+for(let i=Z.length;i--;){const z=Z[i],p=z.o.position;if(z.olhos){const ey=z.tipo===2?.68:z.tipo===1?1.02:1.36;z.olhos[0].position.set(p.x-.09,p.y+ey,p.z-.16);z.olhos[1].position.set(p.x+.09,p.y+ey,p.z-.16);z.eyeL[0].position.copy(z.olhos[0].position);z.eyeL[1].position.copy(z.olhos[1].position)}if(z.hp<=0){stopZombieVoice(z);playAsset(zombieDeathAudio);z.olhos?.forEach(e=>scene.remove(e));z.eyeL?.forEach(e=>scene.remove(e));tira(Z,i);S[0].$+=10;if(duo)S[1].$+=10;continue}if(fase!==2)continue;if(z.mix)z.mix.update(dt);
 let a=P[0];if(n>1&&Math.hypot(P[1].px-p.x,P[1].pz-p.z)<Math.hypot(a.px-p.x,a.pz-p.z))a=P[1];
 let tx=a.px-p.x,tz=a.pz-p.z;const q=Math.hypot(tx,tz)||1;tx/=q;tz/=q;z.t-=dt;
 const cego=SM.some(f=>Math.hypot(f.x-p.x,f.z-p.z)<5||Math.hypot(f.x-a.px,f.z-a.pz)<4);if(cego){z.w=(z.w||R(0,6))+R(-1,1)*dt*3;tx=Math.cos(z.w);tz=Math.sin(z.w)}
@@ -529,6 +531,7 @@ const c=i?pad(dt):{fx:key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+tFx,sx:key('
 if(fase!==2)c.fx=c.sx=0;move(dt,c);gunFrame(dt);P[i]=save();bodyShadow(t,shadows[i]);
 avs[i].position.set(px,Math.max(H(px,pz),-2.1)+jy,pz);avs[i].rotation.y=yaw;pose(avs[i]);if((silhouetteFrame%5)===0)silhouette(i)}
 if(!paused){puffFrame(dt);if(started){mundo(dt);quadro()}}
+const ld=camera.getWorldDirection(V3());lanterna.position.copy(camera.position);lanterna.target.position.copy(camera.position).addScaledVector(ld,28);
 const mx=n>1?(P[0].px+P[1].px)/2:px,mz=n>1?(P[0].pz+P[1].pz)/2:pz;
 if(Math.hypot(mx-moon.target.position.x,mz-moon.target.position.z)>6){moon.position.set(mx-70,13,mz-6);moon.target.position.set(mx,0,mz);renderer.shadowMap.needsUpdate=true}
 mist.forEach(m=>{m.position.x+=m.userData.v*dt;if(m.position.x>mx+70)m.position.x-=140});
@@ -563,7 +566,7 @@ addEventListener('keydown',e=>{if(!started||e.repeat)return;if(e.code==='KeyE')a
 addEventListener('keyup',e=>{if(e.code==='KeyB'&&segB){segB=false;construir()}});
 // 12
 let g12,mx12,acts={},y0=false,dozeAnchor=null,dozeScale=1;
-new THREE.GLTFLoader().parse(Uint8Array.from(atob(SG),c=>c.charCodeAt(0)).buffer,'',G=>{const m=G.scene;g12=new THREE.Group();g12.renderOrder=999;g12.add(m);scene.add(g12);m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=999;if(o.material){o.material.depthTest=false;o.material.depthWrite=false}}});
+new THREE.GLTFLoader().parse(Uint8Array.from(atob(SG),c=>c.charCodeAt(0)).buffer,'',G=>{const m=G.scene;g12=new THREE.Group();g12.renderOrder=999;g12.add(m);scene.add(g12);m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=999;if(o.material){const mm=Array.isArray(o.material)?o.material:[o.material];mm.forEach(v=>{v.side=THREE.DoubleSide;v.transparent=false;v.opacity=1;v.alphaTest=0;v.depthTest=false;v.depthWrite=false})}}});
 mx12=new THREE.AnimationMixer(m);for(const c of G.animations){const k=c.name.split('2hr').pop();acts[k]=mx12.clipAction(c).setLoop((k==='Aim'||k==='AimIS')?THREE.LoopRepeat:THREE.LoopOnce);acts[k].clampWhenFinished=true}mx12.addEventListener('finished',e=>{if(['AttackLeft','AttackLeftIS','ReloadJ','Equip','JamJ'].some(k=>acts[k]===e.action)&&S[cur]?.w)toca('Aim')});
 toca('Aim');mx12.update(0);m.updateMatrixWorld(true);
 const P3=n=>{let r;m.traverse(o=>{if(!r&&o.name.replace(/[ _]/g,'').startsWith(n))r=o});return r.getWorldPosition(V3())};
@@ -611,7 +614,6 @@ const _gp=gunPose;gunPose=m=>{_gp(m);const w=S[cur].w;if(rig)rig.visible=!w;if(g
 // zumbis
 const _zu=zumbi;zumbi=()=>{_zu();const z=Z[Z.length-1];z.mix=null;z.B={};z.rest=[];z.o.traverse(o=>{if(o.isBone){const m=o.name.match(/Bip001_(.+?)_\d+$/);if(m)z.B[m[1]]=o;z.rest.push([o,o.quaternion.clone()])}});
 z.tipo=[0,0,1,2][Math.random()*4|0];z.sai=0;z.f=R(0,6);z.torto=R(-.35,.35);
-z.o.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.color)m.color.set(0x71333a);if('emissive' in m){m.emissive.set(0x24070b);m.emissiveIntensity=.34}m.roughness=.92})}});
 
 const t=new THREE.Mesh(new THREE.SphereGeometry(.7,9,5),new THREE.MeshLambertMaterial({color:0x171315,flatShading:true}));t.scale.y=.25;t.position.copy(z.o.position);scene.add(t);z.terra=t};
 function mira(z,a,b,x,y,w){const A=z.B[a],C=z.B[b];if(!A||!C)return;A.updateWorldMatrix(true,true);const q=A.getWorldQuaternion(new THREE.Quaternion()),cur_=C.getWorldPosition(V3()).sub(A.getWorldPosition(V3())).normalize(),to=V3(x,y,w).normalize().applyQuaternion(z.o.quaternion);
@@ -705,7 +707,7 @@ function playHurtVoice(){
 }
 const _danoFx=dano;dano=function(i,v){if(paused||fase!==2)return;const before=S[i]?.hp??100;_danoFx(i,v);if(before>(S[i]?.hp??0)){damageFlash=Math.max(damageFlash,.8);damageFx.style.opacity='.95';playHurtVoice();if(S[i]?.hp<=0){deadFx.style.display='flex';deathShown=true}}};
 // Sangue escuro, terroso e em menor quantidade; remove o vermelho vivo original.
-try{sgM.color.setHex(0xd10b1f);pocaM.color.setHex(0x8b0012);pocaM.opacity=.92;}catch(e){}
+try{sgM.color.setHex(0x780714);pocaM.color.setHex(0x3b0008);pocaM.opacity=.94;}catch(e){}
 const _sangueOld=sangue;sangue=function(p,n,forca){_sangueOld(p,Math.min(18,Math.ceil(n*.4)),forca*.65);};
 // Sons sintetizados: gemidos/rosnados dos infectados, impacto e avião.
 function zombieGroan(distance=1){if(!ac||paused)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(92+Math.random()*34,t);o.frequency.exponentialRampToValueAtTime(48+Math.random()*18,t+.55);f.type='lowpass';f.frequency.value=430;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045/Math.max(1,distance*.35),t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.72);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+.75)}
