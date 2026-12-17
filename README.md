@@ -3,16 +3,16 @@
 Versão corrigida do protótipo em HTML.
 
 ## Atualizações de terror e armas
-- modelo Romero da doze embutido no HTML, com animações de equipar, disparar, recarregar e coronhada (`V`);
-- a doze usa apenas 1 cartucho e conserva o áudio original de disparo;
-- novos MP3 fortes para o disparo da pistola, troca/recarga e morte dos zumbis;
+- a doze Romero foi removida da jogabilidade; a pistola permanece como arma disponível;
+- a pistola usa o áudio original de disparo da doze, com volume reforçado, e mantém a recarga original da pistola;
+- a voz/gemido “hee” dos zumbis foi removida; os zumbis agora usam efeitos de impacto, osso quebrando e rasgo de carne;
 - transições de animação suavizadas com fade;
 - cenário escurecido, com névoa fria, menos luzes e menos elementos coloridos;
-- zumbis com silhueta avermelhada para continuarem assustadores e visíveis;
+- zumbis com textura normal e pontos vermelhos brilhantes nos olhos;
 - feedback imediato de munição e retículo no tiro.
 
 Abra `index.html` em um navegador moderno. O áudio é habilitado após iniciar o jogo, respeitando a política de autoplay do navegador.
 
 ## Arquivos de áudio
 
-Os WAV em `audio/` são as versões exportadas dos sons da doze: `doze-shot.wav`, `doze-reload.wav` e `doze-empty.wav`. O jogo usa `pistol-shot-horror.mp3`, `ammo-change-horror.mp3` e `zombie-death-horror.mp3` para os novos efeitos. O áudio original da doze continua embutido no `index.html`; o modelo Romero também está embutido e o GLB não é distribuído no repositório.
+Os WAV em `audio/` são versões antigas dos sons da doze: `doze-shot.wav`, `doze-reload.wav` e `doze-empty.wav`. O jogo usa o áudio original de disparo da doze embutido no `index.html`, além de `ammo-change-horror.mp3` para a recarga. Os efeitos de terror externos são `zombie-death-horror.mp3`, `horror-splash.mp3`, `bone-break-horror.mp3` e `flesh-tear-horror.mp3`. O modelo Romero permanece apenas como dado legado embutido e não é uma arma jogável.

@@ -494,7 +494,7 @@ else if(!fila&&!Z.length){if(onda===20)fim('VITÓRIA! Todos os zombies eliminado
 else if(fila&&Z.length<14&&(spT-=dt)<0){zumbi();fila--;spT=.9}}
 if(pvp&&fase===2&&CX.length<6)caixas(18);
 const n=duo?2:1;
-for(let i=Z.length;i--;){const z=Z[i],p=z.o.position;if(z.olhos){const ey=z.tipo===2?.68:z.tipo===1?1.02:1.36;z.olhos[0].position.set(p.x-.09,p.y+ey,p.z-.16);z.olhos[1].position.set(p.x+.09,p.y+ey,p.z-.16);z.eyeL[0].position.copy(z.olhos[0].position);z.eyeL[1].position.copy(z.olhos[1].position)}if(z.hp<=0){stopZombieVoice(z);playAsset(zombieDeathAudio);z.olhos?.forEach(e=>scene.remove(e));z.eyeL?.forEach(e=>scene.remove(e));tira(Z,i);S[0].$+=10;if(duo)S[1].$+=10;continue}if(fase!==2)continue;if(z.mix)z.mix.update(dt);
+for(let i=Z.length;i--;){const z=Z[i],p=z.o.position;if(z.olhos){const ey=z.tipo===2?.68:z.tipo===1?1.02:1.36;z.olhos[0].position.set(p.x-.09,p.y+ey,p.z-.16);z.olhos[1].position.set(p.x+.09,p.y+ey,p.z-.16);z.eyeL[0].position.copy(z.olhos[0].position);z.eyeL[1].position.copy(z.olhos[1].position)}if(z.hp<=0){stopZombieVoice(z);playZombieImpact(true);playAsset(zombieDeathAudio);z.olhos?.forEach(e=>scene.remove(e));z.eyeL?.forEach(e=>scene.remove(e));tira(Z,i);S[0].$+=10;if(duo)S[1].$+=10;continue}if(fase!==2)continue;if(z.mix)z.mix.update(dt);
 let a=P[0];if(n>1&&Math.hypot(P[1].px-p.x,P[1].pz-p.z)<Math.hypot(a.px-p.x,a.pz-p.z))a=P[1];
 let tx=a.px-p.x,tz=a.pz-p.z;const q=Math.hypot(tx,tz)||1;tx/=q;tz/=q;z.t-=dt;
 const cego=SM.some(f=>Math.hypot(f.x-p.x,f.z-p.z)<5||Math.hypot(f.x-a.px,f.z-a.pz)<4);if(cego){z.w=(z.w||R(0,6))+R(-1,1)*dt*3;tx=Math.cos(z.w);tz=Math.sin(z.w)}
@@ -594,6 +594,10 @@ function weaponTone(freq=500,duration=.09,volume=.22,endFreq=freq*.55){if(!ac||!
 const equipWeaponAudio=new Audio('audio/ammo-change-horror.mp3');equipWeaponAudio.preload='auto';equipWeaponAudio.volume=.82;
 const ammoChangeAudio=equipWeaponAudio;
 const zombieDeathAudio=new Audio('audio/zombie-death-horror.mp3');zombieDeathAudio.preload='auto';zombieDeathAudio.volume=.9;
+const horrorSplashAudio=new Audio('audio/horror-splash.mp3');horrorSplashAudio.preload='auto';horrorSplashAudio.volume=.82;
+const boneBreakAudio=new Audio('audio/bone-break-horror.mp3');boneBreakAudio.preload='auto';boneBreakAudio.volume=.9;
+const fleshTearAudio=new Audio('audio/flesh-tear-horror.mp3');fleshTearAudio.preload='auto';fleshTearAudio.volume=.86;
+function playZombieImpact(dead=false){const a=dead?(Math.random()<.5?boneBreakAudio:fleshTearAudio):(Math.random()<.5?horrorSplashAudio:fleshTearAudio);playAsset(a)}
 const pistolShotAudio=new Audio('audio/pistol-shot-horror.mp3');pistolShotAudio.preload='auto';pistolShotAudio.volume=.78;
 function playAsset(a){try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function pistolShotSound(){playAsset(pistolShotAudio)}
@@ -809,16 +813,12 @@ mundo=function(dt){
   }
 };
 // Gemidos aleatórios durante a aproximação e quando um zumbi recebe dano.
-zombieGroan=function(distance=1){
-  if(!Z.length||paused)return;
-  const z=Z.reduce((a,b)=>Math.hypot(a.o.position.x-px,a.o.position.z-pz)<Math.hypot(b.o.position.x-px,b.o.position.z-pz)?a:b);
-  playZombieVoice(z,distance);
-};
+zombieGroan=function(){return};
 const _confereBeforeZombieVoice=confere;
 confere=function(z){
   const old=z.ult;
   _confereBeforeZombieVoice(z);
-  if(old!==undefined&&z.hp<old)playZombieVoice(z,Math.max(1,Math.hypot(z.o.position.x-px,z.o.position.z-pz)));
+  if(old!==undefined&&z.hp<old)playZombieImpact(z.hp<=0);
 };
 // A queda do jogador não pode continuar andando nem voltar à primeira pessoa.
 </script>
