@@ -519,7 +519,7 @@ function quadro(){}
 const clock=new THREE.Clock();let silhouetteFrame=0;
 (function loop(){requestAnimationFrame(loop);
 const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;uTime.value=t;if(typeof mx12!=='undefined'&&mx12&&(typeof paused==='undefined'||!paused))mx12.update(dt);
-if(g12&&dozeAnchor&&vc&&S[cur]?.w){vc.updateMatrixWorld(true);g12.quaternion.copy(vc.quaternion);g12.position.copy(vc.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=vc.getWorldDirection(V3());g12.position.addScaledVector(fw12,2.0);const right12=new THREE.Vector3(1,0,0).applyQuaternion(g12.quaternion);g12.position.addScaledVector(right12,.78);g12.position.y-=1.05;}
+if(g12&&dozeAnchor&&vc&&S[cur]?.w){vc.updateMatrixWorld(true);g12.quaternion.copy(vc.quaternion);g12.position.copy(vc.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=vc.getWorldDirection(V3());g12.position.addScaledVector(fw12,1.5);const right12=new THREE.Vector3(1,0,0).applyQuaternion(g12.quaternion);g12.position.addScaledVector(right12,.68);g12.position.y-=.9;}
 const gp0=[...(navigator.getGamepads?navigator.getGamepads():[])].find(x=>x);
 if(gp0)document.getElementById('pad').textContent='Controle conectado ✓';
 const n=started&&duo?2:1;
@@ -569,7 +569,7 @@ toca('Aim');mx12.update(0);m.updateMatrixWorld(true);
 const P3=n=>{let r;m.traverse(o=>{if(!r&&o.name.replace(/[ _]/g,'').startsWith(n))r=o});return r.getWorldPosition(V3())};
 const c=P3('Camera1st'),f=P3('Bip01LHand').add(P3('Bip01RHand')).multiplyScalar(.5).sub(c),k=.85/f.length();
 // Usa o ponto Camera1st como pivô e acompanha a rotação completa da câmera FPS.
-dozeAnchor=c.clone();dozeScale=k;g12.scale.setScalar(k);g12.quaternion.copy(camera.quaternion);
+dozeAnchor=c.clone();dozeScale=k;g12.scale.setScalar(k*1.16);g12.quaternion.copy(camera.quaternion);
 g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(k).applyQuaternion(g12.quaternion))});
 function toca(k){const next=acts[k];if(!next)return;Object.values(acts).forEach(a=>{if(a!==next&&a.isRunning())a.fadeOut(.08)});next.reset().fadeIn(.08).play()}
 function troca(i){const s=S[i];if(!s)return;s.w=s.w?0:1;if(s.w){toca('Equip');playAsset(equipWeaponAudio)}else{toca('UnEquip');playAsset(equipWeaponAudio)}s.cd=.6}
