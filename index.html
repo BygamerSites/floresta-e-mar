@@ -572,7 +572,7 @@ const c=P3('Camera1st'),f=P3('Bip01LHand').add(P3('Bip01RHand')).multiplyScalar(
 dozeAnchor=c.clone();dozeScale=k;g12.scale.setScalar(k);g12.quaternion.copy(camera.quaternion);
 g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(k).applyQuaternion(g12.quaternion))});
 function toca(k){const next=acts[k];if(!next)return;Object.values(acts).forEach(a=>{if(a!==next&&a.isRunning())a.fadeOut(.08)});next.reset().fadeIn(.08).play()}
-function troca(i){const s=S[i];if(!s)return;s.w=s.w?0:1;if(s.w){toca('Equip');weaponDrawSound()}else{toca('UnEquip');weaponNoise(.13,.22,900)}s.cd=.6}
+function troca(i){const s=S[i];if(!s)return;s.w=s.w?0:1;if(s.w){toca('Equip');playAsset(equipWeaponAudio)}else{toca('UnEquip');playAsset(equipWeaponAudio)}s.cd=.6}
 const arma=s=>{if(s.m===undefined){s.m=6;s.w=s.w||0;s.cd=0}return s};
 const _sh=shoot,_rl=reload;
 // Disparo enviado pelo usuário: toca somente quando a Doze está equipada.
@@ -588,7 +588,10 @@ function weaponNoise(duration=.12, volume=.35, filter=1800){
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(filter,t);f.frequency.exponentialRampToValueAtTime(Math.max(180,filter*.22),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);src.connect(f).connect(g).connect(master);src.start(t);src.stop(t+duration);
 }
 function weaponTone(freq=500,duration=.09,volume=.22,endFreq=freq*.55){if(!ac||!master)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(45,endFreq),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(master);o.start(t);o.stop(t+duration)}
-function pistolShotSound(){weaponNoise(.12,.28,5200);weaponTone(210,.16,.22,92);setTimeout(()=>weaponTone(1780,.035,.09,720),28);setTimeout(()=>weaponNoise(.045,.12,6800),105)}
+const equipWeaponAudio=new Audio('audio/mm2-equip-weapon.mp3');equipWeaponAudio.preload='auto';equipWeaponAudio.volume=.72;
+const pistolShotAudio=new Audio('audio/mm2-shooting-fire.mp3');pistolShotAudio.preload='auto';pistolShotAudio.volume=.78;
+function playAsset(a){try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function pistolShotSound(){playAsset(pistolShotAudio)}
 function weaponDrawSound(){weaponNoise(.16,.24,1100);weaponTone(420,.12,.16,210);setTimeout(()=>weaponNoise(.09,.2,2400),100)}
 function bulletLoadSound(){weaponNoise(.055,.2,4200);weaponTone(1750,.045,.12,950)}
 function cylinderTurnSound(){weaponNoise(.18,.23,2600);weaponTone(680,.16,.13,260);setTimeout(()=>weaponNoise(.08,.25,3300),135)}
