@@ -567,7 +567,7 @@ new THREE.GLTFLoader().parse(Uint8Array.from(atob(SG),c=>c.charCodeAt(0)).buffer
 mx12=new THREE.AnimationMixer(m);for(const c of G.animations){const k=c.name.split('2hr').pop();acts[k]=mx12.clipAction(c).setLoop((k==='Aim'||k==='AimIS')?THREE.LoopRepeat:THREE.LoopOnce);acts[k].clampWhenFinished=true}mx12.addEventListener('finished',e=>{if(['AttackLeft','AttackLeftIS','ReloadJ','Equip','JamJ'].some(k=>acts[k]===e.action)&&S[cur]?.w)toca('Aim')});
 toca('Aim');mx12.update(0);m.updateMatrixWorld(true);
 const P3=n=>{let r;m.traverse(o=>{if(!r&&o.name.replace(/[ _]/g,'').startsWith(n))r=o});return r.getWorldPosition(V3())};
-const c=P3('Camera1st'),f=P3('Bip01LHand').add(P3('Bip01RHand')).multiplyScalar(.5).sub(c),k=30/f.length();
+const c=P3('Camera1st'),f=P3('Bip01LHand').add(P3('Bip01RHand')).multiplyScalar(.5).sub(c),k=.85/f.length();
 // Usa o ponto Camera1st como pivô e acompanha a rotação completa da câmera FPS.
 dozeAnchor=c.clone();dozeScale=k;g12.scale.setScalar(k);g12.quaternion.copy(camera.quaternion);
 g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(k).applyQuaternion(g12.quaternion))});
