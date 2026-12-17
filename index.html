@@ -601,7 +601,7 @@ function weaponNoise(duration=.12, volume=.48, filter=1800){
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(filter,t);f.frequency.exponentialRampToValueAtTime(Math.max(180,filter*.22),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);src.connect(f).connect(g).connect(master);src.start(t);src.stop(t+duration);
 }
 function weaponTone(freq=500,duration=.09,volume=.22,endFreq=freq*.55){if(!ac||!master)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(45,endFreq),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(master);o.start(t);o.stop(t+duration)}
-const equipWeaponAudio=new Audio('mm2-equip-weapon (1).mp3');equipWeaponAudio.preload='auto';equipWeaponAudio.volume=1.0;
+const equipWeaponAudio=new Audio('audio/mm2-equip-weapon.mp3');equipWeaponAudio.preload='auto';equipWeaponAudio.volume=1.0;
 const ammoChangeAudio=equipWeaponAudio;
 const zombieDeathAudio=new Audio('audio/zombie-death-horror.mp3');zombieDeathAudio.preload='auto';zombieDeathAudio.volume=1.0;
 const horrorSplashAudio=new Audio('audio/horror-splash.mp3');horrorSplashAudio.preload='auto';horrorSplashAudio.volume=1.0;
@@ -609,7 +609,7 @@ const boneBreakAudio=new Audio('audio/bone-break-horror.mp3');boneBreakAudio.pre
 const fleshTearAudio=new Audio('audio/flesh-tear-horror.mp3');fleshTearAudio.preload='auto';fleshTearAudio.volume=1.0;
 function playZombieImpact(dead=false){const a=dead?kneeBreak:(Math.random()<.5?horrorSplashAudio:fleshTearAudio);playAsset(a)}
 const boxBreakAudio=new Audio('audio/box-break-horror.mp3');boxBreakAudio.preload='auto';boxBreakAudio.volume=1.0;
-const pistolShotAudio=new Audio('mm2-shooting-fire.mp3');pistolShotAudio.preload='auto';pistolShotAudio.volume=1.0;
+const pistolShotAudio=new Audio('audio/mm2-shooting-fire.mp3');pistolShotAudio.preload='auto';pistolShotAudio.volume=1.0;
 function playAsset(a){try{a.pause();a.currentTime=0;a.volume=1;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function pistolShotSound(){playAsset(pistolShotAudio)}
 function weaponDrawSound(){weaponNoise(.16,.24,1100);weaponTone(420,.12,.16,210);setTimeout(()=>weaponNoise(.09,.2,2400),100)}
@@ -753,7 +753,7 @@ function playHurtVoice(){
   }catch(e){}
 }
 // Zumbis: mesma referência de voz, mas cada tipo recebe tom e velocidade próprios.
-const zombieVoiceBase=new Audio('zombie-hl2.mp3');zombieVoiceBase.preload='auto';zombieVoiceBase.volume=1.0;
+const zombieVoiceBase=new Audio('audio/zombie-hl2.mp3');zombieVoiceBase.preload='auto';zombieVoiceBase.volume=1.0;
 zombieVoiceBase.preload='auto';zombieVoiceBase.volume=.26;let zombieVoiceActive=null,zombieVoiceOwner=null;function stopZombieVoice(z=null){if(zombieVoiceActive&&(!z||zombieVoiceOwner===z)){zombieVoiceActive.pause();zombieVoiceActive.currentTime=0;zombieVoiceActive=null;zombieVoiceOwner=null}}
 function playZombieVoice(z=null,dist=1){
   if(paused)return;
