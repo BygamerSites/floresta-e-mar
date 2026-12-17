@@ -519,7 +519,7 @@ function quadro(){}
 const clock=new THREE.Clock();let silhouetteFrame=0;
 (function loop(){requestAnimationFrame(loop);
 const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;uTime.value=t;if(typeof mx12!=='undefined'&&mx12&&(typeof paused==='undefined'||!paused))mx12.update(dt);
-if(g12&&dozeAnchor&&camera&&S[cur]?.w){camera.updateMatrixWorld(true);g12.quaternion.copy(camera.quaternion);g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=camera.getWorldDirection(V3());g12.position.addScaledVector(fw12,.34);}
+if(g12&&dozeAnchor&&vc&&S[cur]?.w){vc.updateMatrixWorld(true);g12.quaternion.copy(vc.quaternion);g12.position.copy(vc.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=vc.getWorldDirection(V3());g12.position.addScaledVector(fw12,1.15);}
 const gp0=[...(navigator.getGamepads?navigator.getGamepads():[])].find(x=>x);
 if(gp0)document.getElementById('pad').textContent='Controle conectado ✓';
 const n=started&&duo?2:1;
