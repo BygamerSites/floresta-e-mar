@@ -519,7 +519,7 @@ function quadro(){}
 const clock=new THREE.Clock();let silhouetteFrame=0;
 (function loop(){requestAnimationFrame(loop);
 const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;uTime.value=t;if(typeof mx12!=='undefined'&&mx12&&(typeof paused==='undefined'||!paused))mx12.update(dt);
-if(g12&&dozeAnchor&&vc&&S[cur]?.w){vc.updateMatrixWorld(true);g12.quaternion.copy(vc.quaternion);g12.position.copy(vc.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=vc.getWorldDirection(V3());g12.position.addScaledVector(fw12,1.5);const right12=new THREE.Vector3(1,0,0).applyQuaternion(g12.quaternion);g12.position.addScaledVector(right12,.68);g12.position.y-=.9;}
+if(g12&&dozeAnchor&&camera&&S[cur]?.w){camera.updateMatrixWorld(true);g12.quaternion.copy(camera.quaternion);g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=camera.getWorldDirection(V3());g12.position.addScaledVector(fw12,.72);const right12=new THREE.Vector3(1,0,0).applyQuaternion(g12.quaternion);g12.position.addScaledVector(right12,.48);g12.position.y-=.42;}
 const gp0=[...(navigator.getGamepads?navigator.getGamepads():[])].find(x=>x);
 if(gp0)document.getElementById('pad').textContent='Controle conectado ✓';
 const n=started&&duo?2:1;
@@ -563,7 +563,7 @@ addEventListener('keydown',e=>{if(!started||e.repeat)return;if(e.code==='KeyE')a
 addEventListener('keyup',e=>{if(e.code==='KeyB'&&segB){segB=false;construir()}});
 // 12
 let g12,mx12,acts={},y0=false,dozeAnchor=null,dozeScale=1;
-new THREE.GLTFLoader().parse(Uint8Array.from(atob(SG),c=>c.charCodeAt(0)).buffer,'',G=>{const m=G.scene;g12=new THREE.Group();g12.add(m);vs.add(g12);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+new THREE.GLTFLoader().parse(Uint8Array.from(atob(SG),c=>c.charCodeAt(0)).buffer,'',G=>{const m=G.scene;g12=new THREE.Group();g12.add(m);scene.add(g12);m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=20;if(o.material){o.material.depthTest=false;o.material.depthWrite=false}}});
 mx12=new THREE.AnimationMixer(m);for(const c of G.animations){const k=c.name.split('2hr').pop();acts[k]=mx12.clipAction(c).setLoop((k==='Aim'||k==='AimIS')?THREE.LoopRepeat:THREE.LoopOnce);acts[k].clampWhenFinished=true}mx12.addEventListener('finished',e=>{if(['AttackLeft','AttackLeftIS','ReloadJ','Equip','JamJ'].some(k=>acts[k]===e.action)&&S[cur]?.w)toca('Aim')});
 toca('Aim');mx12.update(0);m.updateMatrixWorld(true);
 const P3=n=>{let r;m.traverse(o=>{if(!r&&o.name.replace(/[ _]/g,'').startsWith(n))r=o});return r.getWorldPosition(V3())};
