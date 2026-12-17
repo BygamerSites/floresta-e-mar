@@ -525,23 +525,23 @@ for(let k=0;k<n;k++)if(Math.hypot(P[k].px-p.x,P[k].pz-p.z)<1.4){const s=S[k];[()
 }
 const curar=()=>{const s=S[cur];if(fase===2&&s.cur>0&&s.hp<100){s.cur--;s.hp=Math.min(100,s.hp+40)}};
 addEventListener('keydown',e=>{if(!started)return;const n=+e.code.slice(5)-1;if(e.code.startsWith('Digit')&&TIPOS[n])S[0].sel=n;const f={KeyH:curar,KeyG:()=>granada(false),KeyF:()=>granada(true),KeyP:radio}[e.code];if(f&&!e.repeat)f();if(e.code==='Enter'&&fase===3)location.reload()});
-function intro(){fase=1;say(`Você caiu de paraquedas. Já em terra firme…\nCorte os fios com V (0/3)`,0)}
+function intro(){fase=2;say(pvp?'PVP: pegue as caixas (V) e elimine o outro jogador!':'RÁDIO: “Soldado, sua ordem é sobreviver e eliminar todos os zombies. São 20 ondas.”',6)}
 function quadro(){}
 // loop
 const clock=new THREE.Clock();let silhouetteFrame=0;
 (function loop(){requestAnimationFrame(loop);
 const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;uTime.value=t;if(typeof mx12!=='undefined'&&mx12&&(typeof paused==='undefined'||!paused))mx12.update(dt);
-if(g12&&dozeAnchor&&camera&&S[cur]?.w){camera.updateMatrixWorld(true);g12.quaternion.copy(camera.quaternion);g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=camera.getWorldDirection(V3());g12.position.addScaledVector(fw12,-.05);const right12=new THREE.Vector3(1,0,0).applyQuaternion(g12.quaternion);g12.position.addScaledVector(right12,.08);g12.position.y-=.58;}
+if(typeof g12!=='undefined'&&g12&&dozeAnchor&&camera&&S[cur]?.w){camera.updateMatrixWorld(true);g12.quaternion.copy(camera.quaternion);g12.position.copy(camera.position).sub(dozeAnchor.clone().multiplyScalar(dozeScale).applyQuaternion(g12.quaternion));const fw12=camera.getWorldDirection(V3());g12.position.addScaledVector(fw12,-.05);const right12=new THREE.Vector3(1,0,0).applyQuaternion(g12.quaternion);g12.position.addScaledVector(right12,.08);g12.position.y-=.58;}
 const gp0=[...(navigator.getGamepads?navigator.getGamepads():[])].find(x=>x);
 if(gp0)document.getElementById('pad').textContent='Controle conectado ✓';
 const n=started&&duo?2:1;
-if(started&&!paused){cur=0;P[0]=save()}
-if(started&&!paused)for(let i=0;i<n;i++){silhouetteFrame++;load(i);
+if(started&&(typeof paused==='undefined'||!paused)){cur=0;P[0]=save()}
+if(started&&(typeof paused==='undefined'||!paused))for(let i=0;i<n;i++){silhouetteFrame++;load(i);
 const c=i?pad(dt):{fx:key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+tFx,sx:key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+tSx,low:keys.KeyC||tLow,run:key('ShiftLeft','ShiftRight')||Math.hypot(tFx,tSx)>.92};
 if(fase!==2)c.fx=c.sx=0;move(dt,c);gunFrame(dt);P[i]=save();bodyShadow(t,shadows[i]);
 avs[i].position.set(px,Math.max(H(px,pz),-2.1)+jy,pz);avs[i].rotation.y=yaw;pose(avs[i]);if((silhouetteFrame%5)===0)silhouette(i)}
-if(!paused){puffFrame(dt);if(started){mundo(dt);quadro()}}
-const ld=camera.getWorldDirection(V3());if(!cinematicDeath&&lanternaOn){lanterna.intensity=4.2;lanterna.position.copy(camera.position);lanterna.target.position.copy(camera.position).addScaledVector(ld,28)}else{lanterna.intensity=0;lanterna.position.set(px,Math.max(H(px,pz),-2.1)+1.2,pz);lanterna.target.position.set(px,Math.max(H(px,pz),-2.1)+1.2,pz)}
+if(typeof paused==='undefined'||!paused){puffFrame(dt);if(started){mundo(dt);quadro()}}
+const ld=camera.getWorldDirection(V3());if((typeof cinematicDeath==='undefined'||!cinematicDeath)&&lanternaOn){lanterna.intensity=4.2;lanterna.position.copy(camera.position);lanterna.target.position.copy(camera.position).addScaledVector(ld,28)}else{lanterna.intensity=0;lanterna.position.set(px,Math.max(H(px,pz),-2.1)+1.2,pz);lanterna.target.position.set(px,Math.max(H(px,pz),-2.1)+1.2,pz)}
 const mx=n>1?(P[0].px+P[1].px)/2:px,mz=n>1?(P[0].pz+P[1].pz)/2:pz;
 if(Math.hypot(mx-moon.target.position.x,mz-moon.target.position.z)>6){moon.position.set(mx-70,13,mz-6);moon.target.position.set(mx,0,mz);renderer.shadowMap.needsUpdate=true}
 mist.forEach(m=>{m.position.x+=m.userData.v*dt;if(m.position.x>mx+70)m.position.x-=140});
@@ -550,13 +550,13 @@ fg.attributes.position.needsUpdate=true;
 const W=innerWidth,Hh=innerHeight,w=W/n;renderer.setScissorTest(n>1);
 for(let i=0;i<n;i++){
 camera.aspect=w/Hh;camera.updateProjectionMatrix();
-if(started){load(i);setCam();avs.forEach((a,k)=>a.visible=cinematicDeath&&k===0?true:duo&&k!==i)}
+if(started){load(i);setCam();avs.forEach((a,k)=>a.visible=(typeof cinematicDeath!=='undefined'&&cinematicDeath)&&k===0?true:duo&&k!==i)}
 else{const a=Math.sin(t*.08)*.8;camera.position.set(-48+Math.cos(a)*30,11,Math.sin(a)*30);camera.lookAt(-50,1,0)}
 renderer.setViewport(i*w,0,w,Hh);renderer.setScissor(i*w,0,w,Hh);
 sky.position.copy(camera.position);flare(i);
 if(started){viewSize(w/Hh);gunPose(Math.hypot(vx,vz)>.5)}
 renderer.render(scene,camera);
-if(started&&!cinematicDeath){renderer.autoClear=false;renderer.clearDepth();renderer.render(vs,vc);renderer.autoClear=true}}
+if(started&&(typeof cinematicDeath==='undefined'||!cinematicDeath)){renderer.autoClear=false;renderer.clearDepth();renderer.render(vs,vc);renderer.autoClear=true}}
 if(started){load(0);setCam()}
 })();
 </script>
@@ -602,7 +602,7 @@ function weaponNoise(duration=.12, volume=.48, filter=1800){
 }
 function weaponTone(freq=500,duration=.09,volume=.22,endFreq=freq*.55){if(!ac||!master)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(45,endFreq),t+duration);g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(master);o.start(t);o.stop(t+duration)}
 const equipWeaponAudio=new Audio('audio/mm2-equip-weapon.mp3');equipWeaponAudio.preload='auto';equipWeaponAudio.volume=1.0;
-const ammoChangeAudio=equipWeaponAudio;
+const ammoChangeAudio=new Audio('audio/ammo-change-horror.mp3');ammoChangeAudio.preload='auto';ammoChangeAudio.volume=1.0;
 const zombieDeathAudio=new Audio('audio/zombie-death-horror.mp3');zombieDeathAudio.preload='auto';zombieDeathAudio.volume=1.0;
 const horrorSplashAudio=new Audio('audio/horror-splash.mp3');horrorSplashAudio.preload='auto';horrorSplashAudio.volume=1.0;
 const boneBreakAudio=new Audio('audio/bone-break-horror.mp3');boneBreakAudio.preload='auto';boneBreakAudio.volume=1.0;
@@ -619,7 +619,7 @@ function cylinderCloseSound(){weaponNoise(.11,.48,1900);weaponTone(230,.13,.22,8
 function dozeReloadClack(pitch=1){if(!ac||paused)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(520*pitch,t);o.frequency.exponentialRampToValueAtTime(115*pitch,t+.075);f.type='lowpass';f.frequency.value=1900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+.12);}
 function dozeReloadSound(count=6){cylinderTurnSound();for(let i=0;i<count;i++)setTimeout(()=>dozeReloadClack(.86+Math.random()*.28),260+i*440);setTimeout(cylinderCloseSound,300+count*440)}
 reload=()=>{const s=S[cur];if(!s.w){const r=_rl();return r;}if(fase!==2||s.cd>0||s.m===6||!s.res)return;s.cd=3.6;s.reloadPending=Math.min(6-s.m,s.res);toca('ReloadJ');playAsset(ammoChangeAudio);};
-shoot=()=>{const s=S[cur];if(!s.w){const before=s.m;const r=_sh();if(before>0&&s.m<before)pistolShotSound();return r;}if(fase!==2||s.cd>0||paused)return;if(!s.m){reload();return}s.m--;s.cd=1.3;toca('AttackLeft');pistolShotSound();hud();document.body.classList.add('doze-kick');setTimeout(()=>document.body.classList.remove('doze-kick'),90);pitch=Math.min(1.4,pitch+.06);
+shoot=()=>{const s=S[cur];if(!s.w){const before=ammo;const r=_sh();if(before>ammo)pistolShotSound();return r;}if(fase!==2||s.cd>0||paused)return;if(!s.m){reload();return}s.m--;s.cd=1.3;toca('AttackLeft');pistolShotSound();hud();document.body.classList.add('doze-kick');setTimeout(()=>document.body.classList.remove('doze-kick'),90);pitch=Math.min(1.4,pitch+.06);
 camera.updateMatrixWorld(true);const o=camera.position,d=V3(0,0,-1).applyQuaternion(camera.quaternion);
 const dist=(v,r)=>{const u=v.clone().sub(o),t=u.dot(d);return t>0&&t<30&&u.addScaledVector(d,-t).length()<r+t*.02?t:0};
 for(const z of Z){const h=z.B.Head;if(h&&!z.sem&&dist(h.getWorldPosition(V3()),.22)){z.sem=true;h.scale.setScalar(.001);const n=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0x9b0018}));scene.add(n);z.toco=n;continue}
