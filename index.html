@@ -351,7 +351,7 @@ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:pT,transparent:true,depth
 let jy=0,vy=0;const jump=()=>{if(started&&vy===0&&fase===2)vy=4.8};
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyR')reload();if(e.code==='KeyV')coronhada()});
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&!matchMedia('(pointer:coarse)').matches){if(!locked)try{renderer.domElement.requestPointerLock()}catch(_){}shoot()}});
-[['bF',shoot],['bJ',jump],['bR',reload],['bM',coronhada],['bC',()=>{tLow=!tLow}]].forEach(([i,f])=>document.getElementById(i).addEventListener('pointerdown',e=>{e.preventDefault();f()}));
+[['bF',()=>shoot()],['bJ',jump],['bR',reload],['bM',()=>coronhada()],['bC',()=>{tLow=!tLow}]].forEach(([i,f])=>document.getElementById(i).addEventListener('pointerdown',e=>{e.preventDefault();f()}));
 function gunFrame(dt,moving){const f=piso();if(jy>f+.01||vy){vy-=14*dt;jy+=vy*dt;if(jy<=f){jy=f;vy=0;step()}}else jy=f;
 if(clip){const[a,b,v]=CL[clip];gunT+=dt*v;if(gunT>=b){if(clip==='reload'){const cap=S[cur]?.w?1:6;const k=Math.min(cap-ammo,S[cur].res);ammo+=k;S[cur].res-=k}clip=null;hud();if(!ammo)reload()}}
 flashT-=dt;melee=Math.max(0,melee-dt)}
@@ -482,7 +482,7 @@ let ax=0,az=0;if(ex<ez)ax=ex*(Math.sign(lx)||1);else az=ez*(Math.sign(lz)||1);px
 const tira=(L,i)=>{scene.remove(L[i].o);L.splice(i,1)};
 function frente(x,z,r){const dx=x-px,dz=z-pz,q=Math.hypot(dx,dz);return q<r&&(q<.9||(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/q>.5)}
 // coronhada: abre caixa, quebra construção (devolve tábuas) e fere quem estiver perto
-function bater(){const s=S[cur];if(fase===1){if(++cortes<3)return say(`Corte os fios com V (${cortes}/3)`,0);fase=2;say(pvp?'PVP: pegue as caixas (V) e elimine o outro jogador!':'RÁDIO: “Soldado, sua ordem é sobreviver e eliminar todos os zombies. São 20 ondas.”',6);pausa=7;return}
+function bater(){const s=S[cur];if(fase===1){if(++cortes<3)return say(`Corte os fios com V (${cortes}/3)`,0);fase=2;say(pvp?'PVP: pegue as caixas (V) e elimine o outro jogador!':'RÁDIO: “Soldado, sua ordem é sobreviver e eliminar todos os zombies. São 5 ondas; depois, o chefão.”',6);pausa=7;return}
 let i=CX.findIndex(c=>frente(c.x,c.z,2));if(i>=0){playAsset(boxBreakAudio);tira(CX,i);s.cur++;s.res+=12;s.tab+=3;if(Math.random()<.3)s.gra++;return say('+1 curativo  +12 munição  +3 tábuas',2)}
 i=B.findIndex(b=>frente(b.x,b.z,2.2));if(i>=0){if(--B[i].hp<=0||B[i].t!==0){s.tab+=B[i].c;tira(B,i)}return}
 Z.forEach(z=>{if(frente(z.o.position.x,z.o.position.z,2))z.hp-=1});if(pvp&&frente(P[1-cur].px,P[1-cur].pz,2))dano(1-cur,25)}
@@ -499,8 +499,8 @@ function solta(x,z,i){const o=new THREE.Group(),k=['box','sac','gre','arm','fum'
 const p=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,6,0,6.3,0,1.3),new THREE.MeshLambertMaterial({color:0xd8d0b0,side:THREE.DoubleSide}));p.position.y=2;o.add(p);o.position.set(x,24,z);scene.add(o);DR.push({o,p,i})}
 function zumbi(){const a=R(0,6.3),x=Math.max(-30,Math.min(40,Math.cos(a)*28)),z=Math.sin(a)*28,o=fit('zom',0,1.75);let mix=null;
 if(MX.zom&&MX.zom[0]){mix=new THREE.AnimationMixer(o.children[0].children[0]);mix.clipAction(MX.zom[0]).play()}o.position.set(x,chao(x,z),z);scene.add(o);const eyeM=new THREE.SpriteMaterial({map:glowTex('rgba(150,0,12,'),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});const olhos=[new THREE.Sprite(eyeM),new THREE.Sprite(eyeM)];olhos.forEach(e=>e.scale.set(.13,.13,1));const eyeL=[];olhos.forEach(e=>{e.frustumCulled=false;scene.add(e)});const zmb={o,mix,hp:2+onda/5|0,t:0,olhos,eyeL};Z.push(zmb);playZombieVoice(zmb,Math.hypot(P[0].px-x,P[0].pz-z))}
-function mundo(dt){if(fase===2&&!pvp){if(pausa>0){pausa-=dt;if(pausa<=0){onda++;fila=3+onda*2;caixas(14);say(`ONDA ${onda}/20`,2.5)}}
-else if(!fila&&!Z.length){if(onda===20)fim('VITÓRIA! Todos os zombies eliminados.');else{pausa=12;say('Onda limpa. Prepare suas defesas!',4)}}
+function mundo(dt){if(fase===2&&!pvp&&!window.__bossActive){if(pausa>0){pausa-=dt;if(pausa<=0){onda++;fila=3+onda*2;caixas(14);say(`ONDA ${onda}/5`,2.5)}}
+else if(!fila&&!Z.length){if(onda===5){window.__startBoss();}else{pausa=12;say('Onda limpa. Prepare suas defesas!',4)}}
 else if(fila&&Z.length<14&&(spT-=dt)<0){zumbi();fila--;spT=.9}}
 if(pvp&&fase===2&&CX.length<6)caixas(18);
 const n=duo?2:1;
@@ -525,7 +525,7 @@ for(let k=0;k<n;k++)if(Math.hypot(P[k].px-p.x,P[k].pz-p.z)<1.4){const s=S[k];[()
 }
 const curar=()=>{const s=S[cur];if(fase===2&&s.cur>0&&s.hp<100){s.cur--;s.hp=Math.min(100,s.hp+40)}};
 addEventListener('keydown',e=>{if(!started)return;const n=+e.code.slice(5)-1;if(e.code.startsWith('Digit')&&TIPOS[n])S[0].sel=n;const f={KeyH:curar,KeyG:()=>granada(false),KeyF:()=>granada(true),KeyP:radio}[e.code];if(f&&!e.repeat)f();if(e.code==='Enter'&&fase===3)location.reload()});
-function intro(){fase=2;say(pvp?'PVP: pegue as caixas (V) e elimine o outro jogador!':'RÁDIO: “Soldado, sua ordem é sobreviver e eliminar todos os zombies. São 20 ondas.”',6)}
+function intro(){fase=2;say(pvp?'PVP: pegue as caixas (V) e elimine o outro jogador!':'RÁDIO: “Soldado, sua ordem é sobreviver e eliminar todos os zombies. São 5 ondas; depois, o chefão.”',6)}
 function quadro(){}
 // loop
 const clock=new THREE.Clock();
@@ -653,7 +653,7 @@ for(const z of Z){if(z.toco)z.toco.userData.z=z;if(z.terra)z.terra.userData.z=z}
 if(mx12)mx12.update(dt);const gp=[...navigator.getGamepads()].find(x=>x),y=!!(gp&&gp.buttons[3].pressed);if(y&&!y0)troca(1);y0=y;
 S.forEach((s,i)=>{arma(s);s.cd=Math.max(0,s.cd-dt);const e=[h0,h1][i];let h='';
 if(i<(duo?2:1)&&fase>1){const n=s.w?s.m:(i===cur?ammo:P[i].ammo??6),br=(v,c)=>`<div class="br"><i style="width:${Math.max(0,v)}%;background:${c}"></i></div>`;
-h=`<div class="hd">❤️${br(s.hp,s.hp>35?'#4c4':'#e33')}${s.arm>0?'🛡️'+br(s.arm,'#48d'):''}<div>${[0,1,2,3,4,5].map(k=>`<span class="sh" style="background:${k<n?(s.w?'#d33':'#db4'):'#0006'}"></span>`).join('')} ${s.res}</div>${s.w?'💥 12 · '+(i===cur?ammo:1)+'/1'+(s.cd>0?' · '+s.cd.toFixed(1)+'s':''):'🔫 '+(i===cur?ammo:6)+'/6'} 🩹${s.cur} 🪵${s.tab} 💣${s.gra} 🌫️${s.fum}<br>${pvp?'':`🧟${Z.length+fila} 🌊${onda}/20 💰${s.$}`}</div>`}
+h=`<div class="hd">❤️${br(s.hp,s.hp>35?'#4c4':'#e33')}${s.arm>0?'🛡️'+br(s.arm,'#48d'):''}<div>${[0,1,2,3,4,5].map(k=>`<span class="sh" style="background:${k<n?(s.w?'#d33':'#db4'):'#0006'}"></span>`).join('')} ${s.res}</div>${s.w?'💥 12 · '+(i===cur?ammo:1)+'/1'+(s.cd>0?' · '+s.cd.toFixed(1)+'s':''):'🔫 '+(i===cur?ammo:6)+'/6'} 🩹${s.cur} 🪵${s.tab} 💣${s.gra} 🌫️${s.fum}<br>${pvp?'':`🧟${Z.length+fila} 🌊${onda}/5 💰${s.$}`}</div>`}
 if(h!==ult[i])e.innerHTML=ult[i]=h});
 const s=S[0],[,c,w,h,d]=TIPOS[s.sel];ghost.visible=segB&&fase===2;if(ghost.visible){const x=P[0].px-Math.sin(P[0].yaw??yaw)*(1.2+d/2),q=P[0].pz-Math.cos(P[0].yaw??yaw)*(1.2+d/2);ghost.scale.set(w,h,d);ghost.position.set(x,chao(x,q)+h/2,q);ghost.rotation.y=P[0].yaw??yaw;ghost.material.color.set(s.tab>=c?0x44ff66:0xff3333)}};
 </script>
@@ -842,5 +842,5 @@ confere=function(z){
   }
   setInterval(updateMinimalHud,50);updateMinimalHud();
 })();
-</script></body>
+</script><script src="boss.js"></script></body>
 </html>
